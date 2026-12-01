@@ -1,6 +1,7 @@
 package uk.ac.westminster.products_api;
 
 import org.springframework.stereotype.Service;
+import uk.ac.westminster.products_api.repository.ProductRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,72 +13,50 @@ public class ProductService {
 
 
     //Data structure to Store
-    private List<Product> products = new ArrayList<Product>();
-    private Long nextId = 1L;
+    private final ProductRepository repository;
 
-    public ProductService(List<Product> products) {
-        this.products = products;
-    }
-
-    public ProductService() {
-        products.add(new DigitalProduct(
-                nextId++,
-                "Clean Code (E-book)",
-                29.99,
-                "/downloads/clean-code.pdf",
-                4.2
-        ));
-
-        products.add(new PhysicalProduct(
-                nextId++,
-                "27-inch Monitor",
-                249.99,
-                5.4,
-                "61cm x 41cm x 18cm"
-        ));
+    public ProductService(ProductRepository repository) {
+        this.repository = repository;
     }
 
     //Getting all Products
     public List<Product> getAllProducts() {
-        return products;
+        return repository.findAll();
     }
 
     //Get product by ID
     public Optional<Product> getProductById(Long id){
-        return products.stream()
-                .filter(p ->p.getId()
-                        .equals(id)).findFirst();
+        return repository.findById(id);
 
     }
 
     //Adding product
     public Product addProduct(Product product) {
-        product.setId(nextId++);   // use the value (1L), then add one
-        products.add(product);
-        return product;
+        return repository.save(product);
     }
 
     //Delete product
     public void deleteById(Long id){
-        products.removeIf(p -> p.getId().equals(id));
+        repository.delete(id);
     }
 
     //search
     public List<Product>findByName(String name){
-        return products.stream()
-                .filter(p->p.getName().contains(name))
+        return repository.findAll().stream()
+                .filter(p -> p.getName().contains(name))
                 .toList();
     }
 
+    //get all summaries
     public List<String> getAllSummaries() {
         List<String> summaries = new ArrayList<>();
-        for (Product product : products) {
+
+        for (Product product : repository.findAll()) {
             String summary = product.getSummary();
             summaries.add(summary);
         }
+
         return summaries;
-
-
     }
 
 }

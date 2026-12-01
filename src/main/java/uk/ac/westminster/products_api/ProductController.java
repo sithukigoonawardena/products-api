@@ -14,9 +14,11 @@ import java.util.List;
 @RequestMapping("/products")                     //you can also add like this @GetMapping("/product/{id}") without adding the @RequestMapping
 public class ProductController {
 
-    //Letting the Controller know about Service Class
-    @Autowired
-    private ProductService productService;
+    private final ProductService productService;
+
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
 
     //Getting the Logic from Service Class and returning back to the ui
     @GetMapping
